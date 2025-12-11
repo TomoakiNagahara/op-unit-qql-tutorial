@@ -1,0 +1,96 @@
+<?php
+/**	op-unit-qql:/tutorial/index.phtml
+ *
+ * @created    2025-12-08
+ * @license    Apache-2.0
+ * @package    op-unit-qql
+ * @subpackage tutorial
+ * @copyright  (C) 2025 Tomoaki Nagahara
+ */
+
+/**	Declare strict type
+ *
+ */
+declare(strict_types=1);
+
+/**	Namespace
+ *
+ */
+namespace OP;
+
+?>
+<section class="markdown" data-translation="true">
+# How to use
+
+## Database connection
+
+```php
+$config = [
+    'driver' => 'sqlite',
+    'path'   => 'db.sqlite3',
+];
+OP()->Unit()->QQL()->Connect($config);
+```
+
+## Select
+
+Single record.
+
+```php
+OP()->Unit()->QQL()->Get('t_user.ai = 1', limit:1);
+```
+
+Multi record.
+
+```php
+OP()->Unit()->QQL()->Get('t_user.ai >= 1', limit:10, offset:1, order:'timestamp desc');
+```
+
+Multi where
+
+```php
+OP()->Unit()->QQL()->Get(table:'t_user' where:['ai >= 1','deleted != NULL']);
+```
+
+### Join table
+
+```php
+OP()->Unit()->QQL()->Get(
+	table:'t_user.role <- t_role.ai',
+	field:'t_role.name -> role_name',
+	where:'t_user.ai = 1'
+);
+```
+
+## Insert
+
+```php
+$set = [
+    'name' => 'TARO',
+    'age'  =>  10,
+];
+OP()->Unit()->QQL()->Set( table:'t_user', set:$set );
+```
+
+## Update
+
+```php
+$set = [
+    'adult' => true,
+];
+$where = [
+    'birthday <= ' . OP()->Timestamp('-20 year'),
+];
+OP()->Unit()->QQL()->Set( table:'t_user', set:$set, where:$where );
+```
+
+## Delete
+
+```php
+OP()->Unit()->QQL()->Del( table:'t_user', where:'deleted != NULL', limit:-1 );
+```
+</section>
+
+<section class="markdown" data-translation="true">
+<?php OP()->Template('tutorial:/feedback.phtml') ?>
+</section>
